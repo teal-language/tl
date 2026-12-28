@@ -10014,14 +10014,6 @@ local metamethod_is_method = {
    ["__unm"] = true,
 }
 
-
-local non_interface_builtin_types = {
-   ["number"] = true,
-   ["integer"] = true,
-   ["string"] = true,
-   ["boolean"] = true,
-}
-
 visit_type.cbs = {
    ["generic"] = {
       before = function(self, typ)
@@ -10060,7 +10052,7 @@ visit_type.cbs = {
                   else
                      self.errs:add(children[i], "%s is not an interface", children[i])
                   end
-               elseif non_interface_builtin_types[iface.typename] then
+               elseif iface.typename ~= "tupletable" and iface.typename ~= "any" and iface.typename ~= "thread" then
                   self.errs:add(children[i], "%s is not an interface", children[i])
                end
                i = i + 1

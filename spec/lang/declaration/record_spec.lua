@@ -1032,11 +1032,21 @@ for i, name in ipairs({"records", "arrayrecords", "tuplerecords", "interfaces", 
          print(x is Foo)
       ]]))
 
-      it("does not reject type variables in the interface list (#1152)", util.check([[
+      it("reports error on type variables in the interface list (#1152)", util.check_type_error([[
          local ]]..statement..[[ Foo<T> ]]..array_tuple_neither(i, "is {number}, T", "is {number, number}, T", "is T")..[[
             a: number
          end
-      ]]))
+      ]], {
+         { y = 1, msg = "T is not an interface" },
+      }))
+
+      it("reports error on other builtin types in the interface list (#1152)", util.check_type_error([[
+         local ]]..statement..[[ Foo ]]..array_tuple_neither(i, "is {number}, self", "is {number, number}, self", "is self")..[[
+            a: number
+         end
+      ]], {
+         { y = 1, msg = "self is not an interface" },
+      }))
 
       it("does not reject 'any' and 'thread' in the interface list (#1152)", util.check([[
          local ]]..statement..[[ Foo ]]..array_tuple_neither(i, "is {number}, any, thread", "is {number, number}, any, thread", "is any, thread")..[[
