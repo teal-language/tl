@@ -1002,6 +1002,58 @@ for i, name in ipairs({"records", "arrayrecords", "tuplerecords", "interfaces", 
          { y = 1, msg = "unknown type Bingo" },
       }))
 
+      it("reports error on builtin types used as interfaces (#1152)", util.check_type_error([[
+         local ]]..statement..[[ Foo ]]..array_tuple_neither(i, "is {number}, number", "is {number, number}, number", "is number")..[[
+            a: number
+         end
+      ]], {
+         { y = 1, msg = "number is not an interface" },
+      }))
+
+      it("reports error on each builtin type listed as an interface (#1152)", util.check_type_error([[
+         local ]]..statement..[[ Foo ]]..array_tuple_neither(i, "is {number}, string, boolean, integer", "is {number, number}, string, boolean, integer", "is string, boolean, integer")..[[
+            a: number
+         end
+      ]], {
+         { y = 1, msg = "string is not an interface" },
+         { y = 1, msg = "boolean is not an interface" },
+         { y = 1, msg = "integer is not an interface" },
+      }))
+
+      it("accepts user-declared interfaces (#1152)", util.check([[
+         local interface Bar
+         end
+
+         local ]]..statement..[[ Foo ]]..array_tuple_neither(i, "is {number}, Bar", "is {number, number}, Bar", "is Bar")..[[
+            a: number
+         end
+
+         local x: any
+         print(x is Foo)
+      ]]))
+
+      it("reports error on type variables in the interface list (#1152)", util.check_type_error([[
+         local ]]..statement..[[ Foo<T> ]]..array_tuple_neither(i, "is {number}, T", "is {number, number}, T", "is T")..[[
+            a: number
+         end
+      ]], {
+         { y = 1, msg = "T is not an interface" },
+      }))
+
+      it("reports error on other builtin types in the interface list (#1152)", util.check_type_error([[
+         local ]]..statement..[[ Foo ]]..array_tuple_neither(i, "is {number}, self", "is {number, number}, self", "is self")..[[
+            a: number
+         end
+      ]], {
+         { y = 1, msg = "self is not an interface" },
+      }))
+
+      it("does not reject 'any' and 'thread' in the interface list (#1152)", util.check([[
+         local ]]..statement..[[ Foo ]]..array_tuple_neither(i, "is {number}, any, thread", "is {number, number}, any, thread", "is any, thread")..[[
+            a: number
+         end
+      ]]))
+
 
       it("reports error on unexpected generics", util.check_type_error([[
          local ]]..statement..[[ Foo ]]..array_tuple_neither(i, "is {number}", "is {number, number}", "")..[[

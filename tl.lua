@@ -10052,6 +10052,8 @@ visit_type.cbs = {
                   else
                      self.errs:add(children[i], "%s is not an interface", children[i])
                   end
+               elseif iface.typename ~= "tupletable" and iface.typename ~= "any" and iface.typename ~= "thread" then
+                  self.errs:add(children[i], "%s is not an interface", children[i])
                end
                i = i + 1
             end
